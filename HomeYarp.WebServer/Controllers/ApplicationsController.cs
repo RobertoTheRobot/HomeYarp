@@ -63,7 +63,8 @@ public sealed class ApplicationsController : ControllerBase
         _logger.LogInformation("API update application {AppId}: '{AppName}'", id, request.Name);
         try
         {
-            var updated = await _service.UpdateAsync(id, ApplicationDtoMapper.ToDomain(request), cancellationToken);
+            var existing = await _service.GetAsync(id, cancellationToken);
+            var updated = await _service.UpdateAsync(id, ApplicationDtoMapper.ToDomain(request, existing), cancellationToken);
             return Ok(ApplicationDtoMapper.ToResponse(updated));
         }
         catch (KeyNotFoundException)
