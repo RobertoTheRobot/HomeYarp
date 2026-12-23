@@ -74,7 +74,10 @@ public sealed class ApplicationTools
     }
 
     [McpServerTool(Name = "update_application")]
-    [Description("Update an existing proxy application by its GUID. All fields in the request replace the current state.")]
+    [Description(
+        "Update an existing proxy application by its GUID. The request replaces the current state, except the " +
+        "advanced fields: routes[].transforms, cluster.healthCheck and cluster.httpRequest keep their current " +
+        "value when omitted (null). Send [] (transforms) or {} (the other two) to clear them.")]
     public async Task<ApplicationResponse> UpdateApplication(
         [Description("The GUID of the application to update.")] Guid id,
         [Description("The updated application definition.")] ApplicationRequest request,
@@ -83,7 +86,8 @@ public sealed class ApplicationTools
         _logger.LogInformation("MCP update application {AppId}: '{AppName}'", id, request.Name);
         try
         {
-            var updated = await _service.UpdateAsync(id, ApplicationDtoMapper.ToDomain(request), cancellationToken);
+            var existing = await _service.GetAsync(id, cancellationToken);
+            var updated = await _service.UpdateAsync(id, ApplicationDtoMapper.ToDomain(request, existing), cancellationToken);
             return ApplicationDtoMapper.ToResponse(updated);
         }
         catch (KeyNotFoundException)

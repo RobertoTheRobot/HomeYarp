@@ -5,6 +5,10 @@ name: Build, test, and deploy
 # (docker group, no sudo) over SSH. See lab-manager docs/runbooks/homeyarp-cicd.md for the full
 # picture, rollback steps, and the registry-cert-rotation gotcha.
 on:
+  # Monthly rebuild so base-image (aspnet) security patches land without a code change (T-160;
+  # lab-manager docs/runbooks/image-refresh.md). Staggered across repos; cron is UTC.
+  schedule:
+    - cron: "37 2 4 * *"
   push:
     branches: [main, master]
   workflow_dispatch:

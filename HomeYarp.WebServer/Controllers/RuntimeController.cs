@@ -17,7 +17,8 @@ public sealed class RuntimeController : ControllerBase
     }
 
     /// <summary>
-    /// Re-applies on-disk applications + certificates to the live YARP route table and SNI cert map.
+    /// Applies the saved applications + certificates (the in-memory store, loaded from disk at startup) to the live
+    /// YARP route table and SNI cert map. It does not re-read the disk: files edited by hand need a restart.
     /// Saves no longer trigger reload automatically — call this after a batch of edits.
     /// </summary>
     [HttpPost("reload")]

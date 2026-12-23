@@ -122,7 +122,7 @@ All advanced fields are nullable / optional — leaving them out preserves curre
 
 The editor's Save button parses the JSON, validates via the same service path the simple form uses (so name uniqueness, TLS rules, and auto-managed cert lifecycle still apply), and persists. Switching back to **Simple** is blocked while the JSON is malformed — fix it first.
 
-> The advanced fields (`transforms`, `healthCheck`, `httpRequest`) are not exposed by `POST /api/applications` — the REST DTOs only carry the simple-form fields. The JSON editor goes through the in-process service and is the supported way to set them.
+> The REST API and MCP tools carry the advanced fields (`transforms`, `healthCheck`, `httpRequest`) too. On an update, a field you leave out keeps its current value; send `[]` (transforms) or `{}` (the other two) to clear it. Files under `data/applications/` are read only at startup, so a hand edit needs a restart; `POST /api/runtime/reload` does not re-read them.
 
 ## MCP server
 

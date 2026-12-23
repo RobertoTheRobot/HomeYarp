@@ -141,7 +141,7 @@ Both classes are sealed, constructor-injected (scoped services + non-nullable `I
 
 **Error mapping** (instead of HTTP status codes): `McpException` is thrown — not-found cases get `"... '{id}' was not found."`, `ArgumentException` maps to `"Validation failed: {message}"`, and `InvalidOperationException` passes its message through unchanged (conflict / ACME-not-configured).
 
-**Advanced-fields limitation:** the `ApplicationRequest` / `ApplicationResponse` DTOs don't carry `routes[].transforms`, `cluster.healthCheck`, or `cluster.httpRequest` — same limitation as the REST API. Set those via the Blazor JSON editor which bypasses the DTOs and calls the service directly.
+**Advanced fields:** `routes[].transforms`, `cluster.healthCheck` and `cluster.httpRequest` are in the request/response DTOs (REST and MCP). On **update**, leaving one out (null) keeps the stored value; `[]` (transforms) or `{}` (the other two) clears it. Routes are paired with the stored ones by `routeId`, then hosts + path, then position when the route count is unchanged (`ApplicationDtoMapper.ToDomain(request, existing)`).
 
 **Connecting a client:** `claude mcp add --transport http homeyarp http://localhost:5269/mcp` (Claude Code), or an `mcp.json`-style entry with `"type": "http", "url": "http://localhost:5269/mcp"`. Claude Desktop needs a custom connector or an `mcp-remote` bridge — it doesn't take remote HTTP URLs in `claude_desktop_config.json` directly. See the README's "MCP server" section for copy-paste snippets. Like the rest of the management surface, `/mcp` is unauthenticated — the management port must stay LAN-only.
 
@@ -296,7 +296,7 @@ State machine:
 - `Advanced → Simple`: parses the buffer back into `Application`. If the JSON is malformed, the toggle is blocked and an error message is shown — fix the JSON or stay in Advanced.
 - Save in either mode goes through `IApplicationService.{Create,Update}Async` so all validation rules still apply (name uniqueness, TLS rules, ACME gating, auto-managed cert lifecycle).
 
-**REST API limitation:** the Advanced fields (`transforms`, `healthCheck`, `httpRequest`) are NOT in the `ApplicationRequest` / `ApplicationResponse` DTOs — `ApplicationDtoMapper.ToDomain/ToResponse` doesn't carry them. Setting them via `POST/PUT /api/applications` silently drops them. The Blazor JSON editor bypasses the controllers (it calls the scoped service directly), so it's the intended path for advanced fields. If we ever want full parity, add the new fields to the DTOs + mapper.
+**REST/MCP updates and the Advanced fields:** see "Advanced fields" in the MCP section: omitted = kept, `[]`/`{}` = cleared. The JSON editor bypasses the DTOs and always replaces the whole application. **Hand-edited files:** `JsonApplicationRepository` reads `{DataRoot}/applications/*.json` only at startup; `POST /api/runtime/reload` applies the in-memory store, so a manual file edit needs a container restart (and a later API write overwrites it).
 
 ## Listeners
 
